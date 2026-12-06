@@ -83,19 +83,19 @@ struct QuizResultsView: View {
 
                     // Only shown if you turned on sharing in the You tab.
                     if haptics.personal.shareResults {
-                    switch cloud.state {
-                    case .sending:
-                        Label("Sharing anonymously…", systemImage: "icloud.and.arrow.up")
-                            .font(.footnote).foregroundStyle(.secondary)
-                    case .sent:
-                        Label("Shared anonymously", systemImage: "checkmark.icloud")
-                            .font(.footnote).foregroundStyle(.secondary)
-                    case .failed(let message):
-                        Label("Couldn't share: \(message)", systemImage: "exclamationmark.icloud")
-                            .font(.footnote).foregroundStyle(.red)
-                    case .notSetUp, .idle:
-                        EmptyView()
-                    }
+                        switch cloud.state {
+                        case .sending:
+                            Label("Sharing anonymously…", systemImage: "icloud.and.arrow.up")
+                                .font(.footnote).foregroundStyle(.secondary)
+                        case .sent:
+                            Label("Shared anonymously", systemImage: "checkmark.icloud")
+                                .font(.footnote).foregroundStyle(.secondary)
+                        case .failed(let message):
+                            Label("Couldn't share: \(message)", systemImage: "exclamationmark.icloud")
+                                .font(.footnote).foregroundStyle(.red)
+                        case .notSetUp, .idle:
+                            EmptyView()
+                        }
                     }
 
                     ShareLink(item: summary) {

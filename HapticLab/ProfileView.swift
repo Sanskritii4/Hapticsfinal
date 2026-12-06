@@ -116,8 +116,11 @@ struct ProfileView: View {
     private func learningCard(personal: Bindable<Personalization>) -> some View {
         let learning = personal.wrappedValue.learning
         let overall = learning.overall
-        // Every pattern you've been quizzed on, weakest first.
-        let rows = learning.tallies.sorted { ($0.value.accuracy ?? 0) < ($1.value.accuracy ?? 0) }
+        // Every pattern you've been quizzed on, weakest first; ties in name order so the list doesn't jump around.
+        let rows = learning.tallies.sorted {
+            let a = $0.value.accuracy ?? 0, b = $1.value.accuracy ?? 0
+            return a != b ? a < b : $0.key < $1.key
+        }
 
         return VStack(alignment: .leading, spacing: 12) {
             Label("Learning profile", systemImage: "chart.bar.xaxis").font(.headline)

@@ -21,6 +21,7 @@ struct WelcomeView: View {
                 row("hand.tap.fill", "Learn", "Feel the three directions: left, right and straight.")
                 row("graduationcap.fill", "Practice", "Test yourself without looking and see your results.")
                 row("figure.walk", "Navigate", "Follow a walking route by feel. Demo mode works indoors.")
+                row("person.crop.circle", "You", "Set how strong and slow patterns feel, and see your progress.")
             }
             .padding(.horizontal)
             Spacer()

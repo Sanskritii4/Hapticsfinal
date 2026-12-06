@@ -185,7 +185,7 @@ struct NavigateView: View {
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
-            Text("Beta: Live GPS has not been tested outdoors yet. Use Demo to try it indoors.")
+            Text("Walk outdoors for the best GPS. Use Demo to try it indoors.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
