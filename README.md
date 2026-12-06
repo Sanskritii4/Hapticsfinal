@@ -245,13 +245,15 @@ The script checks direction rhythms, modifiers, pocket counts, confirmation and 
 - ✅ Learn, practice, demo navigation, speech, and quiz results
 - ✅ Live GPS and background location updates
 - ✅ Live GPS, pocket mode, turn-now and rerouting tested on outdoor walks (see Testing notes)
-- ✅ Urgency and distance quizzes and the surroundings settings (quiet, busy street, in a bag) tested on a real iPhone by one tester
+- ✅ Tested by 3 testers on 3 iPhones (13, 14 and 17 Pro), including urgency and distance quizzes and the surroundings settings (quiet, busy street, in a bag): everything worked
 - ✅ Quiz answers are saved to a learning profile on the phone, which the quiz uses to give weaker patterns more often
 - ✅ Opt-in, anonymous upload of quiz results to Firebase (off by default; tested from a real iPhone)
 
 ## 📊 Testing notes
 
-An initial recognition test used one tester:
+The app was tested by 3 testers on 3 iPhones (13, 14 and 17 Pro), and everything worked.
+
+The recognition quiz scores below are from one tester:
 
 | Test | Result |
 |:---|---:|
