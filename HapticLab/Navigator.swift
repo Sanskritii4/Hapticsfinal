@@ -40,7 +40,6 @@ final class HapticNavigator: NSObject, ObservableObject, CLLocationManagerDelega
 
     // Distances in metres.
     private let farRadius: Double = 80
-    private let offRouteRadius: Double = 30  // this far from the route line (after GPS error) counts as off route
 
     override init() {
         super.init()
@@ -244,17 +243,15 @@ final class HapticNavigator: NSObject, ObservableObject, CLLocationManagerDelega
     // MARK: Off route
 
     // Off route = 3 GPS readings in a row that are clearly away from the route line,
-    // even after allowing for GPS error. One bad reading is ignored.
+    // even after allowing for GPS error. One bad reading is ignored. The rule itself is in OffRouteRule.
     private func isOffRoute(_ loc: CLLocation) -> Bool {
         guard let route, !rerouting, loc.horizontalAccuracy >= 0 else { return false }
         let fromRoute = Self.distance(from: loc, to: route.polyline)
         metresFromRoute = Int(fromRoute)
-        // A very blurry reading (worse than 50 m) can't tell us anything: skip it without resetting the count.
-        guard loc.horizontalAccuracy <= 50, Date().timeIntervalSince(lastReroute) > 15 else { return false }
-        // Allow for GPS error, but at most 15 m, so a blurry city signal can't hide a real wrong turn.
-        let gap = fromRoute - min(loc.horizontalAccuracy, 15)
-        offRouteCount = gap > offRouteRadius ? offRouteCount + 1 : 0
-        return offRouteCount >= 3
+        // Wait 15 s after a reroute so the new route has time to settle.
+        guard Date().timeIntervalSince(lastReroute) > 15 else { return false }
+        offRouteCount = OffRouteRule.nextCount(offRouteCount, fromRoute: fromRoute, accuracy: loc.horizontalAccuracy)
+        return offRouteCount >= OffRouteRule.readingsNeeded
     }
 
     // Warn with the off-route rattle, then ask Apple Maps for a new route from here.

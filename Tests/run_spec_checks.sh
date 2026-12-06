@@ -3,5 +3,5 @@
 set -e
 cd "$(dirname "$0")/.."
 OUT="${TMPDIR:-/tmp}/hapticlab-spec-checks"
-swiftc HapticLab/HapticLanguage.swift HapticLab/HapticEncoder.swift HapticLab/HapticProfile.swift HapticLab/TurnRule.swift Tests/SpecChecks/main.swift -o "$OUT"
+swiftc HapticLab/HapticLanguage.swift HapticLab/HapticEncoder.swift HapticLab/HapticProfile.swift HapticLab/TurnRule.swift HapticLab/OffRouteRule.swift HapticLab/PlaybackRule.swift Tests/SpecChecks/main.swift -o "$OUT"
 "$OUT"

@@ -107,6 +107,36 @@ check(turnNowAt([70, 50, 40, 32, 31, 33, 38, 42], accuracy: 5) == 7, "Turn now: 
 check(turnNowAt([70, 60, 55, 52, 51], accuracy: 5) == nil, "Turn now: doesn't play while you're still 50 m away")
 check(!TurnRule.shouldFireNow(distance: 45, accuracy: 60, closestSoFar: 60, firedFar: true), "Turn now: very blurry GPS can't make the circle bigger than 40 m")
 
+// ---------- Reliability: the app under bad conditions ----------
+
+// Turn now under weak GPS and drift.
+check(turnNowAt([70, 50, 39, 38, 39], accuracy: 60) == 2, "Weak GPS (60 m error): circle stops at 40 m and turn now still plays")
+check(turnNowAt([70, 60, 55, 70, 80], accuracy: 10) == nil, "GPS drift away before reaching the turn doesn't fake a walked-past")
+check(turnNowAt([70, 50, 32, 45, 20], accuracy: 5) == 3, "GPS jump near the turn plays turn now a little early, never misses it")
+
+// Off route: feed GPS readings (metres from route, GPS error). Returns the reading where rerouting starts, or nil.
+func offRouteAt(_ readings: [(fromRoute: Double, accuracy: Double)]) -> Int? {
+    var count = 0
+    for (i, r) in readings.enumerated() {
+        count = OffRouteRule.nextCount(count, fromRoute: r.fromRoute, accuracy: r.accuracy)
+        if count >= OffRouteRule.readingsNeeded { return i }
+    }
+    return nil
+}
+check(offRouteAt([(10, 5), (20, 5), (50, 5), (60, 5), (70, 5)]) == 4, "Wrong turn: reroutes after 3 readings in a row off the route")
+check(offRouteAt([(50, 40), (55, 40), (60, 40)]) == 2, "Wrong turn in blurry city GPS (40 m error) is still caught")
+check(offRouteAt([(5, 10), (60, 10), (8, 10), (62, 10), (7, 10)]) == nil, "GPS drift: single jumps off the route never reroute")
+check(offRouteAt([(12, 20), (18, 20), (25, 20)]) == nil, "Walking on the route with fair GPS never reroutes")
+check(offRouteAt([(80, 80), (90, 80), (100, 80)]) == nil, "Weak GPS (80 m error): readings are skipped, no false reroute")
+check(offRouteAt([(50, 5), (55, 5), (200, 80), (60, 5)]) == 3, "Weak GPS in the middle of a wrong turn: skipped, count kept")
+check(offRouteAt([(50, -1), (55, -1), (60, -1)]) == nil, "Invalid GPS reading (no fix) is ignored")
+
+// Haptic engine failure: the signal is never dropped.
+check(PlaybackRule.route(engineReady: true, inBackground: false) == .pattern, "Engine working, app on screen: full pattern")
+check(PlaybackRule.route(engineReady: false, inBackground: false) == .pocket, "Engine failed: falls back to counted buzzes")
+check(PlaybackRule.route(engineReady: true, inBackground: true) == .pocket, "Screen locked: counted buzzes")
+check(PlaybackRule.route(engineReady: false, inBackground: true) == .pocket, "Engine failed and screen locked: still counted buzzes")
+
 // Pattern lengths, for the README table
 print("\nPattern lengths (seconds):")
 for d in Direction.allCases {

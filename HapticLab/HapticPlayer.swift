@@ -61,8 +61,12 @@ final class HapticPlayer {
     }
 
     func play(_ s: Signal) {
-        // Background, or no Taptic Engine: fall back to counted buzzes.
-        guard UIApplication.shared.applicationState != .background, let engine else {
+        // If the engine failed earlier, try to build it again before this signal.
+        if engine == nil, CHHapticEngine.capabilitiesForHardware().supportsHaptics { setup() }
+        // Background, or no working engine: fall back to counted buzzes (see PlaybackRule).
+        let inBackground = UIApplication.shared.applicationState == .background
+        guard PlaybackRule.route(engineReady: engine != nil, inBackground: inBackground) == .pattern,
+              let engine else {
             playPocket(s)
             return
         }
@@ -72,7 +76,9 @@ final class HapticPlayer {
             try engine.start()
             try player.start(atTime: CHHapticTimeImmediate)
         } catch {
-            status = "Play error: \(error.localizedDescription)"
+            // The engine broke mid-route: never drop the signal. Buzz now, rebuild the engine next time.
+            status = "Haptic engine failed, using simple buzzes: \(error.localizedDescription)"
+            self.engine = nil
             playPocket(s)
         }
     }

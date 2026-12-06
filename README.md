@@ -209,6 +209,8 @@ SwiftUI views
 | `HapticPlayer.swift` | Produces Core Haptics events or pocket-mode buzzes |
 | `Navigator.swift` | Follows MapKit steps and triggers signals at distance thresholds |
 | `TurnRule.swift` | Decides when to play turn-now, allowing for GPS drift |
+| `OffRouteRule.swift` | Decides when you are off route, allowing for weak GPS and drift |
+| `PlaybackRule.swift` | Picks full pattern or counted buzzes, so a failed engine never drops a signal |
 | `WelcomeView.swift` | First-launch screen |
 | `LearnView.swift` | Plays and draws each pattern |
 | `PracticeView.swift` | Runs recognition quizzes |
@@ -242,7 +244,7 @@ Expected output:
 All checks passed.
 ```
 
-The script checks direction rhythms, modifiers, pocket counts, confirmation and off-route taps, surroundings adaptation, the learning profile, MapKit instruction parsing, and when the turn-now signal fires on simulated walks.
+The script checks direction rhythms, modifiers, pocket counts, confirmation and off-route taps, surroundings adaptation, the learning profile, MapKit instruction parsing, when the turn-now signal fires on simulated walks, and how the app behaves under weak GPS, GPS drift, a wrong turn and a haptic engine failure.
 
 ---
 
@@ -261,9 +263,31 @@ HapticLab is checked in three ways:
 
 | Evidence | What it covers |
 |:---|:---|
-| **50/50 automated spec checks pass** | Every pattern's timing and strength, pocket counts, surroundings settings, the adaptive quiz, reading MapKit turn words, and 5 simulated walks for the turn-now signal |
+| **64/64 automated spec checks pass** | Every pattern's timing and strength, pocket counts, surroundings settings, the adaptive quiz, reading MapKit turn words, 5 simulated walks for the turn-now signal, and 14 bad-condition tests (below) |
 | **3 testers on 3 iPhones (13, 14 and 17 Pro)** | Everything worked. The outdoor walk found 2 misses, which were fixed and retested (see Testing notes) |
 | **Safeguards for noisy city GPS** | Off route only after 3 bad readings in a row; readings worse than 50 m are ignored; the turn circle grows with GPS error (by at most 15 m); walking past a turn still triggers it; a 15 s pause between reroutes |
+| **Haptic engine recovery** | If Core Haptics fails, the signal still plays as counted buzzes, and the engine is rebuilt before the next signal |
+
+### Bad-condition tests
+
+Simulated GPS readings and engine states, run by `./Tests/run_spec_checks.sh`:
+
+| Condition | What is checked | Result |
+|:---|:---|:---|
+| Weak GPS | 60 m error: turn circle stops at 40 m and turn now still plays | ✅ Pass |
+| Weak GPS | 80 m error: readings skipped, no false reroute | ✅ Pass |
+| Weak GPS | Blurry reading in the middle of a wrong turn is skipped, count kept | ✅ Pass |
+| No GPS fix | Invalid reading is ignored | ✅ Pass |
+| GPS drift | Single jumps off the route never reroute | ✅ Pass |
+| GPS drift | Drifting away before reaching a turn doesn't fake a walked-past | ✅ Pass |
+| GPS drift | A jump near the turn plays turn now a little early, never misses it | ✅ Pass |
+| Wrong turn | Reroutes after 3 readings in a row off the route | ✅ Pass |
+| Wrong turn | Still caught in blurry city GPS (40 m error) | ✅ Pass |
+| On route | Walking on the route with fair GPS never reroutes | ✅ Pass |
+| Haptic engine failure | Engine failed: counted buzzes instead (on screen or locked) | ✅ Pass |
+| Normal | Engine working: full pattern; screen locked: counted buzzes | ✅ Pass |
+
+These tests use simulated readings. A real haptic engine failure can't be forced on an iPhone, so that recovery path is tested through the rule, not on a device.
 
 **Not yet validated:** blind and low-vision users, and quiz scores from more than one tester.
 
@@ -320,6 +344,8 @@ HapticLab/
 │   ├── HapticPlayer.swift
 │   ├── Navigator.swift
 │   ├── TurnRule.swift
+│   ├── OffRouteRule.swift
+│   ├── PlaybackRule.swift
 │   ├── LearnView.swift
 │   ├── PracticeView.swift
 │   ├── QuizResultsView.swift
