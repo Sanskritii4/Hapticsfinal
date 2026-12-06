@@ -124,6 +124,8 @@ When the app is backgrounded or the screen is locked, iOS cannot use custom Core
 | Arrived | 4 |
 | Off route | 5 |
 
+The far warning plays the count once; turn now plays it twice.
+
 ---
 
 ## 📋 Requirements
@@ -170,10 +172,10 @@ The app runs without this. To turn on anonymous result sharing:
 Calculates an Apple Maps walking route from the user's current position.
 
 - Sends a **Far** signal around **80 metres** before a turn
-- Sends the turn-now signal around **25 metres** before a turn
+- Sends the turn-now signal (the **Urgent** version) around **25 metres** before a turn. The circle grows with GPS error (by at most 15 m), and if you walk past the turn without entering it, the signal still fires
 - Uses the **Confirm** pattern at arrival
 - Continues location updates while the app is backgrounded
-- If you are more than about 30 metres off the route for three GPS readings in a row (after allowing for GPS error), sends the **Off route** signal and asks Apple Maps for a new route
+- If you are more than about 30 metres off the route for three GPS readings in a row (after allowing for GPS error, at most 15 m), sends the **Off route** signal and asks Apple Maps for a new route
 
 ### Demo
 
@@ -242,7 +244,7 @@ The script checks direction rhythms, modifiers, pocket counts, confirmation and 
 
 - ✅ Learn, practice, demo navigation, speech, and quiz results
 - ✅ Live GPS and background location updates
-- ✅ Live GPS tested on an outdoor walk; turn signals worked
+- ✅ Live GPS, pocket mode, turn-now and rerouting tested on outdoor walks (see Testing notes)
 - ⏳ Urgency and distance testing in progress; results will be added here
 - ✅ Quiz answers are saved to a learning profile on the phone, which the quiz uses to give weaker patterns more often
 - ✅ Opt-in, anonymous upload of quiz results to Firebase (off by default; tested from a real iPhone)
@@ -255,6 +257,18 @@ An initial recognition test used one tester:
 |:---|---:|
 | Six-pattern test | 13/27 — 48% |
 | Simplified three-direction test | 14/14 — 100% |
+
+Outdoor walks with Live GPS (one tester, iPhone 13):
+
+| Test | First walk | Fix | Retest |
+|:---|:---|:---|:---|
+| Far warning before a turn | ✅ Worked | – | ✅ Worked |
+| Pocket mode (screen locked) | ✅ Worked | Turn now plays the count twice | ✅ Worked |
+| Turn-now buzz at the corner | ❌ Missed | Circle grows with GPS error; walked-past check | ✅ Worked |
+| Rerouting when off route | ❌ Didn't trigger | GPS allowance capped at 15 m | ✅ Worked |
+| Firebase sharing | ✅ Reached Firestore | – | – |
+
+City GPS drift caused the misses. The fixes are also covered by simulated-walk spec checks.
 
 These are limited design signals, not statistically significant evidence or an accessibility certification.
 
