@@ -207,6 +207,9 @@ SwiftUI views
 | `HapticEncoder.swift` | Converts semantic messages into timed pulses |
 | `HapticPlayer.swift` | Produces Core Haptics events or pocket-mode buzzes |
 | `Navigator.swift` | Follows MapKit steps and triggers signals at distance thresholds |
+| `TurnRule.swift` | Decides when to play turn-now, allowing for GPS drift |
+| `WelcomeView.swift` | First-launch screen |
+| `LearnView.swift` | Plays and draws each pattern |
 | `PracticeView.swift` | Runs recognition quizzes |
 | `QuizResultsView.swift` | Reports accuracy and mix-ups for a quiz |
 | `HapticProfile.swift` | Feel settings, surroundings adaptation and the learning profile |
@@ -215,6 +218,8 @@ SwiftUI views
 | `CloudSync.swift` | Optional anonymous upload of quiz results to Firestore |
 | `Announcer.swift` | Speaks optional turn announcements |
 | `SpeechInput.swift` | Handles destination dictation |
+| `NavigateView.swift` | The Navigate tab: Live GPS and demo routes |
+| `DesignKit.swift` | Shared colours, waveform, cards, icon badges and notice banners |
 
 The app uses one third-party package, the Firebase iOS SDK (anonymous sign-in and Cloud Firestore), to share quiz results if the user turns sharing on. Without a `GoogleService-Info.plist` file, the app runs fully offline.
 
@@ -236,7 +241,7 @@ Expected output:
 All checks passed.
 ```
 
-The script checks direction rhythms, modifiers, pocket counts, confirmation and off-route taps, surroundings adaptation, the learning profile, and MapKit instruction parsing.
+The script checks direction rhythms, modifiers, pocket counts, confirmation and off-route taps, surroundings adaptation, the learning profile, MapKit instruction parsing, and when the turn-now signal fires on simulated walks.
 
 ---
 
@@ -301,6 +306,7 @@ HapticLab/
 │   ├── HapticEncoder.swift
 │   ├── HapticPlayer.swift
 │   ├── Navigator.swift
+│   ├── TurnRule.swift
 │   ├── LearnView.swift
 │   ├── PracticeView.swift
 │   ├── QuizResultsView.swift

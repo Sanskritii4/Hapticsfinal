@@ -23,6 +23,7 @@ final class HapticNavigator: NSObject, ObservableObject, CLLocationManagerDelega
     var speakTurns = true
 
     private let manager = CLLocationManager()
+    private let log = Logger(subsystem: "HapticLab", category: "nav")   // shows in Console.app while testing
     private let announcer = Announcer()
     private var liveOn = true
     private var prepared = false
@@ -54,10 +55,6 @@ final class HapticNavigator: NSObject, ObservableObject, CLLocationManagerDelega
         prepared = true
         manager.requestWhenInUseAuthorization()
         manager.startUpdatingLocation()
-    }
-
-    static func direction(for instructions: String) -> Direction {
-        Direction.from(instructions: instructions)
     }
 
     // MARK: Route
@@ -149,6 +146,7 @@ final class HapticNavigator: NSObject, ObservableObject, CLLocationManagerDelega
         demoLabel = ""
         rerouting = false
         offRouteCount = 0
+        metresFromRoute = 0
         status = "Route ended"
     }
 
@@ -197,7 +195,7 @@ final class HapticNavigator: NSObject, ObservableObject, CLLocationManagerDelega
         let isLast = stepIndex == steps.count - 1
         guard let target = targetPoint(of: step, isLast: isLast) else { return }
         let dist = loc.distance(from: target)
-        let dir = Self.direction(for: step.instructions)
+        let dir = Direction.from(instructions: step.instructions)
         distance = dist
         nextText = step.instructions
         nextDirection = dir
@@ -216,7 +214,7 @@ final class HapticNavigator: NSObject, ObservableObject, CLLocationManagerDelega
         // Inside the turn circle (grown for GPS error), or got close and now walking away: see TurnRule.
         if TurnRule.shouldFireNow(distance: dist, accuracy: loc.horizontalAccuracy,
                                   closestSoFar: wasClosest, firedFar: firedFar) {
-            Logger(subsystem: "HapticLab", category: "nav").notice("Turn now at \(Int(dist)) m: \(step.instructions)")
+            log.notice("Turn now at \(Int(dist)) m: \(step.instructions)")
             lastFire = Date()
             // Turn now = the urgent version (the one the quiz trains); on the final step the confirm taps mean "arrived".
             onSignal?(Signal(direction: dir, urgent: !isLast, far: false, confirm: isLast))
@@ -236,7 +234,7 @@ final class HapticNavigator: NSObject, ObservableObject, CLLocationManagerDelega
         } else if dist < farRadius && !firedFar {
             firedFar = true
             lastFire = Date()
-            Logger(subsystem: "HapticLab", category: "nav").notice("Far warning at \(Int(dist)) m: \(step.instructions)")
+            log.notice("Far warning at \(Int(dist)) m: \(step.instructions)")
             onSignal?(Signal(direction: dir, urgent: false, far: true))
             let metres = Int((dist / 10).rounded() * 10)
             say("In \(metres) metres, \(step.instructions)")
@@ -268,7 +266,7 @@ final class HapticNavigator: NSObject, ObservableObject, CLLocationManagerDelega
         lastFire = Date()
         onSignal?(Signal(direction: .straight, urgent: false, offRoute: true))
         say("You're off the route. Finding a new one.")
-        Logger(subsystem: "HapticLab", category: "nav").notice("Off route: finding a new route")
+        log.notice("Off route: finding a new route")
         status = "Off route. Finding a new route..."
         findRoute(to: destination) { [weak self] route in
             guard let self, self.isNavigating else { return }   // ignore if the route was ended meanwhile
@@ -313,7 +311,7 @@ final class HapticNavigator: NSObject, ObservableObject, CLLocationManagerDelega
         }
         let step = steps[demoIndex]
         let isLast = demoIndex == steps.count - 1
-        let dir = Self.direction(for: step.instructions)
+        let dir = Direction.from(instructions: step.instructions)
         nextText = step.instructions
         nextDirection = dir
         demoLabel = "SIMULATED · Coming up: " + step.instructions
