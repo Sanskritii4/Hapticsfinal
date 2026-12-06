@@ -125,7 +125,7 @@ struct NavigateView: View {
                     .font(.headline)
                     .lineLimit(2)
                 if !demo {
-                    Text("in \(Int(nav.distance)) m")
+                    Text("in \(Int(nav.distance)) m · \(nav.metresFromRoute) m from route")
                         .font(.subheadline.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }

@@ -17,6 +17,7 @@ final class HapticNavigator: NSObject, ObservableObject, CLLocationManagerDelega
     @Published var isNavigating = false
     @Published var demoLabel = ""
     @Published var locationDenied = false
+    @Published var metresFromRoute = 0       // how far you are from the route line, shown while walking
 
     var onSignal: ((Signal) -> Void)?
     var speakTurns = true
@@ -26,6 +27,7 @@ final class HapticNavigator: NSObject, ObservableObject, CLLocationManagerDelega
     private var liveOn = true
     private var prepared = false
     private var firedFar = false
+    private var closestToTurn = Double.infinity   // nearest you have been to the next turn point
     private var startLocation: CLLocation?
     private var demoIndex = 1
     private var lastFire = Date.distantPast
@@ -125,6 +127,8 @@ final class HapticNavigator: NSObject, ObservableObject, CLLocationManagerDelega
         firedFar = false
         lastFire = .distantPast
         offRouteCount = 0
+        metresFromRoute = 0
+        closestToTurn = .infinity
         if live {
             isNavigating = true
             setBackground(true)
@@ -204,15 +208,24 @@ final class HapticNavigator: NSObject, ObservableObject, CLLocationManagerDelega
             reroute()
             return
         }
+        // Remember how close you have got to this turn, to notice when you walk past it.
+        let wasClosest = closestToTurn
+        closestToTurn = min(closestToTurn, dist)
         if let s0 = startLocation, loc.distance(from: s0) < 20 { return }
         if Date().timeIntervalSince(lastFire) < 4 { return }
 
-        if dist < nearRadius {
+        // GPS can be off by several metres, so the "now" circle grows with the error (by at most 15 m).
+        let nearLimit = nearRadius + min(max(loc.horizontalAccuracy, 0), 15)
+        // If the GPS never put you inside the circle, notice that you got close and are now moving away.
+        let passedIt = firedFar && wasClosest < 50 && dist > wasClosest + 10
+
+        if dist < nearLimit || passedIt {
             lastFire = Date()
             // On the final step the two confirm taps mean "you have arrived".
             onSignal?(Signal(direction: dir, urgent: false, far: false, confirm: isLast))
             stepIndex += 1
             firedFar = false
+            closestToTurn = .infinity
             if isLast {
                 say("You have arrived.")
                 status = "You have arrived"
@@ -237,9 +250,13 @@ final class HapticNavigator: NSObject, ObservableObject, CLLocationManagerDelega
     // Off route = 3 GPS readings in a row that are clearly away from the route line,
     // even after allowing for GPS error. One bad reading is ignored.
     private func isOffRoute(_ loc: CLLocation) -> Bool {
-        guard let route, !rerouting, loc.horizontalAccuracy >= 0,
-              Date().timeIntervalSince(lastReroute) > 15 else { return false }
-        let gap = Self.distance(from: loc, to: route.polyline) - loc.horizontalAccuracy
+        guard let route, !rerouting, loc.horizontalAccuracy >= 0 else { return false }
+        let fromRoute = Self.distance(from: loc, to: route.polyline)
+        metresFromRoute = Int(fromRoute)
+        // A very blurry reading (worse than 50 m) can't tell us anything: skip it without resetting the count.
+        guard loc.horizontalAccuracy <= 50, Date().timeIntervalSince(lastReroute) > 15 else { return false }
+        // Allow for GPS error, but at most 15 m, so a blurry city signal can't hide a real wrong turn.
+        let gap = fromRoute - min(loc.horizontalAccuracy, 15)
         offRouteCount = gap > offRouteRadius ? offRouteCount + 1 : 0
         return offRouteCount >= 3
     }
