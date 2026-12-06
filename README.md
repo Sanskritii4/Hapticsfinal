@@ -304,15 +304,15 @@ The recognition quiz scores below are from one tester:
 
 Outdoor walks with Live GPS (one tester, iPhone 13):
 
-| Test | First walk | Fix | Retest |
+| Test | First 3 walks | Fix | 2 retest walks |
 |:---|:---|:---|:---|
 | Far warning before a turn | ✅ Worked | – | ✅ Worked |
 | Pocket mode (screen locked) | ✅ Worked | Turn now plays the count twice | ✅ Worked |
-| Turn-now buzz at the corner | ❌ Missed | Circle grows with GPS error; walked-past check | ✅ Worked |
-| Rerouting when off route | ❌ Didn't trigger | GPS allowance capped at 15 m | ✅ Worked |
+| Turn-now buzz at the corner | ❌ Missed 2 turns | Circle grows with GPS error; walked-past check | ✅ All ~6 turns |
+| Rerouting when off route | ❌ Didn't trigger | GPS allowance capped at 15 m | ✅ 4 of 4 rerouted |
 | Firebase sharing | ✅ Reached Firestore | – | – |
 
-City GPS drift caused the misses. The fixes are also covered by simulated-walk spec checks.
+City GPS drift caused the misses. There were no false alarms on any walk. The fixes are also covered by the simulated-walk and bad-condition spec checks.
 
 These are limited design signals, not statistically significant evidence or an accessibility certification.
 

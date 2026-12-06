@@ -248,8 +248,8 @@ final class HapticNavigator: NSObject, ObservableObject, CLLocationManagerDelega
         guard let route, !rerouting, loc.horizontalAccuracy >= 0 else { return false }
         let fromRoute = Self.distance(from: loc, to: route.polyline)
         metresFromRoute = Int(fromRoute)
-        // Wait 15 s after a reroute so the new route has time to settle.
-        guard Date().timeIntervalSince(lastReroute) > 15 else { return false }
+        // Wait after a reroute so the new route has time to settle.
+        guard Date().timeIntervalSince(lastReroute) > OffRouteRule.rerouteCooldown else { return false }
         offRouteCount = OffRouteRule.nextCount(offRouteCount, fromRoute: fromRoute, accuracy: loc.horizontalAccuracy)
         return offRouteCount >= OffRouteRule.readingsNeeded
     }

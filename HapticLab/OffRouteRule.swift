@@ -6,6 +6,7 @@ enum OffRouteRule {
     static let maxGPSAllowance: Double = 15     // allow for GPS error, but at most this much
     static let worstUsableAccuracy: Double = 50 // a reading blurrier than this is skipped
     static let readingsNeeded = 3               // off-route readings in a row before rerouting
+    static let rerouteCooldown: Double = 15     // seconds to wait after a reroute, so the new route can settle
 
     // count: off-route readings in a row so far. fromRoute: metres from the route line. accuracy: GPS error in metres.
     // Returns the new count.
