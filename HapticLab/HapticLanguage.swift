@@ -80,4 +80,7 @@ struct Signal: Hashable {
         case .straight: return 3
         }
     }
+
+    // Pocket mode: urgent ("turn now") plays the count twice, so it feels different from the far warning.
+    var pocketRounds: Int { urgent && !confirm && !offRoute ? 2 : 1 }
 }

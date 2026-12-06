@@ -57,6 +57,9 @@ check(rattle.count == 6 && rattle.allSatisfy { $0.kind == .tap && $0.sharpness =
 check(abs(rattle[1].start - rattle[0].start - 0.1) < 0.0001, "Off-route taps are 0.1 s apart")
 check(!Direction.allCases.contains { pulses($0) == rattle }, "Off route feels different from every direction")
 check(Signal(direction: .left, urgent: false, offRoute: true).pocketBuzzes == 5, "Pocket: off route = 5 buzzes")
+check(Signal(direction: .right, urgent: false, far: true).pocketRounds == 1, "Pocket: far warning plays the count once")
+check(Signal(direction: .right, urgent: true).pocketRounds == 2, "Pocket: turn now (urgent) plays the count twice")
+check(Signal(direction: .right, urgent: false, confirm: true).pocketRounds == 1, "Pocket: arrived plays once")
 
 // Personalisation (HapticProfile.swift)
 let base = pulses(.straight)
@@ -88,6 +91,21 @@ check(Direction.from(instructions: "Bear right") == .right, "Reads 'Bear right' 
 check(Direction.from(instructions: "Turn right onto Leftwich Rd") == .right, "A street name containing 'left' doesn't fool it")
 check(Direction.from(instructions: "Continue onto Brightway") == .straight, "'Brightway' is not read as right")
 check(Direction.from(instructions: "Proceed to the route") == .straight, "No turn word means straight")
+
+// Turn now: walk past a turn, one GPS reading at a time. Returns the reading where "turn now" plays, or nil.
+func turnNowAt(_ distances: [Double], accuracy: Double) -> Int? {
+    var closest = Double.infinity
+    for (i, d) in distances.enumerated() {
+        if TurnRule.shouldFireNow(distance: d, accuracy: accuracy, closestSoFar: closest, firedFar: true) { return i }
+        closest = min(closest, d)
+    }
+    return nil
+}
+check(turnNowAt([70, 50, 30, 20, 30], accuracy: 5) == 3, "Turn now: plays inside 25 m with good GPS")
+check(turnNowAt([70, 50, 40, 34, 32, 36, 45], accuracy: 10) == 3, "Turn now: GPS never closer than 32 m, with 10 m error it plays at 34 m (circle 35 m)")
+check(turnNowAt([70, 50, 40, 32, 31, 33, 38, 42], accuracy: 5) == 7, "Turn now: GPS never inside the circle, plays once you walk 10 m past")
+check(turnNowAt([70, 60, 55, 52, 51], accuracy: 5) == nil, "Turn now: doesn't play while you're still 50 m away")
+check(!TurnRule.shouldFireNow(distance: 45, accuracy: 60, closestSoFar: 60, firedFar: true), "Turn now: very blurry GPS can't make the circle bigger than 40 m")
 
 // Pattern lengths, for the README table
 print("\nPattern lengths (seconds):")

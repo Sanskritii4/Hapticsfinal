@@ -187,7 +187,7 @@ private struct PocketGuide: View {
         VStack(alignment: .leading, spacing: 10) {
             Label("In your pocket", systemImage: "lock.iphone")
                 .font(.headline)
-            Text("With the screen locked, iOS only allows simple buzzes, so turns become counts. Turn on spoken turns in Navigate to also hear them.")
+            Text("With the screen locked, iOS only allows simple buzzes, so turns become counts. The far warning plays the count once; turn now plays it twice. Turn on spoken turns in Navigate to also hear them.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 6) {

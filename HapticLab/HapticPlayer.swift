@@ -78,10 +78,15 @@ final class HapticPlayer {
     }
 
     // Counted system buzzes, spaced so each one is felt separately.
+    // Urgent plays the whole count a second time after a longer pause.
     func playPocket(_ s: Signal) {
-        for i in 0..<s.pocketBuzzes {
-            DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.6) {
-                AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
+        let buzzGap = 0.6, roundGap = 1.5
+        let roundLength = Double(s.pocketBuzzes - 1) * buzzGap + roundGap
+        for round in 0..<s.pocketRounds {
+            for i in 0..<s.pocketBuzzes {
+                DispatchQueue.main.asyncAfter(deadline: .now() + Double(round) * roundLength + Double(i) * buzzGap) {
+                    AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
+                }
             }
         }
     }

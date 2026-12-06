@@ -39,7 +39,6 @@ final class HapticNavigator: NSObject, ObservableObject, CLLocationManagerDelega
 
     // Distances in metres.
     private let farRadius: Double = 80
-    private let nearRadius: Double = 25
     private let offRouteRadius: Double = 30  // this far from the route line (after GPS error) counts as off route
 
     override init() {
@@ -214,15 +213,13 @@ final class HapticNavigator: NSObject, ObservableObject, CLLocationManagerDelega
         if let s0 = startLocation, loc.distance(from: s0) < 20 { return }
         if Date().timeIntervalSince(lastFire) < 4 { return }
 
-        // GPS can be off by several metres, so the "now" circle grows with the error (by at most 15 m).
-        let nearLimit = nearRadius + min(max(loc.horizontalAccuracy, 0), 15)
-        // If the GPS never put you inside the circle, notice that you got close and are now moving away.
-        let passedIt = firedFar && wasClosest < 50 && dist > wasClosest + 10
-
-        if dist < nearLimit || passedIt {
+        // Inside the turn circle (grown for GPS error), or got close and now walking away: see TurnRule.
+        if TurnRule.shouldFireNow(distance: dist, accuracy: loc.horizontalAccuracy,
+                                  closestSoFar: wasClosest, firedFar: firedFar) {
+            Logger(subsystem: "HapticLab", category: "nav").notice("Turn now at \(Int(dist)) m: \(step.instructions)")
             lastFire = Date()
-            // On the final step the two confirm taps mean "you have arrived".
-            onSignal?(Signal(direction: dir, urgent: false, far: false, confirm: isLast))
+            // Turn now = the urgent version (the one the quiz trains); on the final step the confirm taps mean "arrived".
+            onSignal?(Signal(direction: dir, urgent: !isLast, far: false, confirm: isLast))
             stepIndex += 1
             firedFar = false
             closestToTurn = .infinity
@@ -239,6 +236,7 @@ final class HapticNavigator: NSObject, ObservableObject, CLLocationManagerDelega
         } else if dist < farRadius && !firedFar {
             firedFar = true
             lastFire = Date()
+            Logger(subsystem: "HapticLab", category: "nav").notice("Far warning at \(Int(dist)) m: \(step.instructions)")
             onSignal?(Signal(direction: dir, urgent: false, far: true))
             let metres = Int((dist / 10).rounded() * 10)
             say("In \(metres) metres, \(step.instructions)")
@@ -323,7 +321,7 @@ final class HapticNavigator: NSObject, ObservableObject, CLLocationManagerDelega
         say("Coming up, \(step.instructions)")
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in
             guard let self else { return }
-            self.onSignal?(Signal(direction: dir, urgent: false, far: false, confirm: isLast))
+            self.onSignal?(Signal(direction: dir, urgent: !isLast, far: false, confirm: isLast))
             self.demoLabel = (isLast ? "SIMULATED · Arrived: " : "SIMULATED · Now: ") + step.instructions
             self.say(isLast ? "You have arrived." : step.instructions)
         }
