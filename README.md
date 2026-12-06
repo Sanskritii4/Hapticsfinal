@@ -47,6 +47,7 @@ Navigation apps ask for your eyes on a screen or a voice in your ear. That is ha
 - [Architecture](#-architecture)
 - [Specification checks](#-specification-checks)
 - [Current status](#-current-status)
+- [Reliability and validation](#-reliability-and-validation)
 - [Testing notes](#-testing-notes)
 - [Privacy](#-privacy)
 - [What's next](#-whats-next)
@@ -253,6 +254,18 @@ The script checks direction rhythms, modifiers, pocket counts, confirmation and 
 - ✅ Tested by 3 testers on 3 iPhones (13, 14 and 17 Pro), including urgency and distance quizzes and the surroundings settings (quiet, busy street, in a bag): everything worked
 - ✅ Quiz answers are saved to a learning profile on the phone, which the quiz uses to give weaker patterns more often
 - ✅ Opt-in, anonymous upload of quiz results to Firebase (off by default; tested from a real iPhone)
+
+## 🛡 Reliability and validation
+
+HapticLab is checked in three ways:
+
+| Evidence | What it covers |
+|:---|:---|
+| **50/50 automated spec checks pass** | Every pattern's timing and strength, pocket counts, surroundings settings, the adaptive quiz, reading MapKit turn words, and 5 simulated walks for the turn-now signal |
+| **3 testers on 3 iPhones (13, 14 and 17 Pro)** | Everything worked. The outdoor walk found 2 misses, which were fixed and retested (see Testing notes) |
+| **Safeguards for noisy city GPS** | Off route only after 3 bad readings in a row; readings worse than 50 m are ignored; the turn circle grows with GPS error (by at most 15 m); walking past a turn still triggers it; a 15 s pause between reroutes |
+
+**Not yet validated:** blind and low-vision users, and quiz scores from more than one tester.
 
 ## 📊 Testing notes
 
